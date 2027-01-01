@@ -32,7 +32,7 @@ each prayer's row also carries a small live weather hint, see "Weather
 (per-prayer hint)" below), **Server Health** (live stats for the home
 server itself), and **Bin Day** (Stockport Council collection
 schedule). More are planned (electricity/gas/water usage and others —
-see the "Where this could go next" section of
+see the "Future displays under consideration" section of
 [ARCHITECTURE.md](ARCHITECTURE.md) for ideas not built yet, and
 [CHANGELOG.md](CHANGELOG.md) for exactly what exists today).
 
@@ -44,8 +44,8 @@ see the "Where this could go next" section of
 > entry for exactly what moved and what the old name was. Every path/
 > command below already reflects the new name.
 
-Everything lives in one self-contained page (`index.html`, still plain
-ES5 JavaScript — see "Written in plain ES5" below), which is what makes
+The whole app is one page (`index.html`, plus the hadith list in
+`hadith.js`; still plain ES5 JavaScript — see "Written in plain ES5" below), which is what makes
 switching between displays instant: it's all one document, and switching
 just shows/hides a section rather than navigating to a new page (a real
 page navigation would silently break the Prayer Times adhan — see
@@ -471,7 +471,21 @@ worth knowing it's there).
 
 **After reinstalling dotKiosk**, go through all the steps above again.
 Deleting the app also clears the hub's own saved settings on the iPad,
-so check the Adhan switches too (⋮ → Settings, on Prayer Times).
+so check the Adhan switches too (⋮ → Settings, on Prayer Times): they
+all start **off**, and no adhan plays until you turn them on.
+
+### If dotKiosk looks out of date
+
+- **No speaker icons next to the prayers?** That isn't an old version.
+  The icon only shows for prayers whose adhan is switched on, and Safari
+  and dotKiosk each keep their own settings.
+- **A new feature is missing?** Close and reopen dotKiosk first. If it's
+  still missing, change the URL to one it hasn't opened before, such as
+  `http://192.168.0.180/?v=2` (then `?v=3`, and so on). That avoids any
+  old saved copy, and the saved settings carry over.
+- **Checking the screensaver?** Use
+  `http://192.168.0.180/?screensaverIdle=10` to see it after 10 seconds,
+  then change the URL back so the normal 5 minutes applies.
 
 ### Fallback: plain Safari (status bar visible)
 

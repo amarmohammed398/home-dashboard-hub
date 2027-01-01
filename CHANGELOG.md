@@ -33,7 +33,7 @@ overriding — the baseline exists precisely to catch that kind of thing.
 
 ---
 
-## Current baseline (as of 2026-08-29)
+## Current baseline (as of 2027-01-01)
 
 ### Data & prayer times
 - Live-fetches today's prayer times client-side from
@@ -682,6 +682,12 @@ since it adds no new vertical space to the row at all.
   used instead — nginx was never actually put into service on this box).
   Which deploy path is used doesn't matter to Apache — both write to the
   same folder.
+- **Address: `http://192.168.0.180/`** (no port needed). Not
+  `gsuaha-home-server.local`, which opens a different site on the same
+  server over IPv6. No DHCP reservation is recorded for this address, so
+  it could change after a power cut.
+- Apache sends no `Cache-Control` header, so a browser may reuse an old
+  saved copy; a new query string such as `/?v=2` avoids it.
 - Displayed on an **iPad Pro 11" (iOS 26.6.1)** via **dotKiosk Full
   Screen Browser** (free App Store app) → tap once to unlock audio →
   Auto-Lock set to Never → locked into dotKiosk via Guided Access
@@ -695,7 +701,8 @@ since it adds no new vertical space to the row at all.
   Server Health, Bin Day) plus adhan playback re-confirmed working on
   the real device as of 2026-08-30**, after the `adhan.mp3` fix above —
   the user tested all three tiles and the adhan directly on the iPad,
-  not just via server-side checks.
+  not just via server-side checks. **Screensaver confirmed working in
+  dotKiosk by the user on 2027-01-01**, after reinstalling the app.
 - Old Samsung Galaxy Tab 3 (Android 4.4) + GitHub Pages + Fully Kiosk
   Browser (legacy v2.9.3 build 360) setup is documented in the README as
   a fallback/alternative, not deleted, in case it's ever used again.
@@ -3141,3 +3148,24 @@ instead of always Prayer Times' green: green on Prayer Times, purple on
 Server Health, blue on Bin Day, and white on the home screen. CSS only
 (the `#screensaver.ss-*` classes already set for the clock). Verified in
 the local preview on all four.
+
+### 2027-01-01 — Hub address documented; dotKiosk reinstalled
+
+Documentation only, no app changes. The README now gives the hub's
+address near the top. It had suggested a `.local` address, which turned
+out to open a different site on the same server over IPv6 (checked with
+`curl -4` and `curl -6`), so that advice was corrected.
+
+The user then reinstalled dotKiosk and reported that it looked like an
+older version than Safari: no speaker icons and no screensaver. The
+server was confirmed to be serving files identical to the repo. The
+likely reason for the missing icons is that reinstalling cleared the
+saved Adhan switches, which default to off. Whether dotKiosk had also
+kept an old copy of the page was **not established**: it's possible,
+since Apache sends no `Cache-Control` header. Given those two
+steps (turn the switches on, use a new URL query string), the user
+confirmed everything works in dotKiosk. The README has a short section on this for next time.
+
+Not done, only suggested: a `Cache-Control: no-cache` header in Apache,
+a version number in the Settings panel, and a DHCP reservation for the
+server.

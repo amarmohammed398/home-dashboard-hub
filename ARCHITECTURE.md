@@ -21,8 +21,8 @@ Weather" below); **Server Health**, live stats for the home server
 itself; and **Bin Day**, Stockport Council's bin collection schedule
 computed entirely from a hardcoded recurring rule, with no live data
 source at all (see "Data flow: Bin Day" below for why). More are
-planned (electricity/gas/water usage and others — see "Where this could
-go next" at the bottom); the app is deliberately structured so adding
+planned (electricity/gas/water usage and others — see "Future
+displays under consideration" at the bottom); the app is deliberately structured so adding
 one means adding a new screen and a new home-screen tile, not
 rebuilding anything that already works. All of it runs unattended,
 indefinitely, updated by pushing code from a laptop.
@@ -370,6 +370,16 @@ removes any dependency on one, and any need for the tablet or server to
 have public internet exposure at all: everything happens over the home
 LAN, whether triggered manually or automatically.
 
+Two details matter when opening or updating the hub:
+
+- **Use the IP address (`http://192.168.0.180/`), not the `.local`
+  name.** The hub's Apache vhost is bound to that IPv4 address. Over
+  IPv6, `gsuaha-home-server.local` reaches a different site on the same
+  server.
+- **Apache sends no `Cache-Control` header**, only `ETag` and
+  `Last-Modified`, so a browser may reuse a saved copy without checking
+  for a newer one. Opening a new query string (`/?v=2`) avoids that.
+
 ## Key engineering problems solved (not just "features built")
 
 A few things here are worth more than the line-count they took, because
@@ -505,8 +515,9 @@ the *process* of finding and fixing them is the actual engineering:
 
 ## Frontend implementation notes
 
-- Single HTML file, plain ES5 JavaScript — no framework, no build step,
-  no `npm install`. This was originally a hard requirement (an ancient
+- One HTML file plus one data file (`hadith.js`, the screensaver's
+  hadith list), plain ES5 JavaScript — no framework, no build step, no
+  `npm install`. This was originally a hard requirement (an ancient
   2013 Android tablet's browser couldn't run modern JS at all) and was
   kept even after the target device changed to a modern iPad, since
   rewriting working code for style rather than function is its own kind
