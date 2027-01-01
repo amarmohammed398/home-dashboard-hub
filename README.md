@@ -9,6 +9,22 @@
 > dated change history — the source of truth for what currently works.
 > Check it before making changes, and update it after.
 
+## Opening the hub
+
+**<http://192.168.0.180/>** — from any device on the home network,
+including the iPad.
+
+- Use `http://`, not `https://`.
+- Don't use `http://gsuaha-home-server.local/`: on this server that name
+  can open a different website hosted on the same machine, because the
+  hub is only set up on the IP address above.
+- If it stops loading, the router may have given the server a new
+  address (none is reserved for it yet). Look up `gsuaha-home-server` in
+  the router's device list, then update the address here, in the iPad's
+  dotKiosk settings, and in the server's Apache config.
+
+## What it is
+
 A wall/stand-mounted iPad (in a picture-frame case) that shows one of
 several full-screen **displays** — a home screen lets you pick which one.
 Three exist today: **Prayer Times** (for Cheadle Masjid, built first —
@@ -375,8 +391,8 @@ full-screen with no Safari chrome.
 git remote add home ssh://<user>@<server-host>/home/<user>/git/home-dashboard-hub.git
 git push home main
 ```
-Your site is now live at `http://<server-host>.local/` (or the IP) —
-that's the URL you'll open on the iPad.
+Your site is now live at the server's IP address — that's the URL you'll
+open on the iPad (see "Opening the hub" at the top for the current one).
 
 ### Every future update
 
@@ -430,8 +446,11 @@ loads one URL in true fullscreen, no status bar, no address bar.
    account or payment needed).
 2. Open it, set a PIN when asked (protects the app's own settings —
    shake the device later to get back into them).
-3. Enter your server's address (`http://<server-host>.local/` or the IP)
-   as the URL. It loads fullscreen immediately, no status bar visible.
+3. Enter `http://192.168.0.180/` (see "Opening the hub" at the top) as
+   the URL. No port number is needed (the hub uses the standard web
+   port, 80). If iOS asks to let dotKiosk find devices on your local
+   network, tap **Allow**, or it can't reach the server. It loads
+   fullscreen, no status bar visible.
 4. **Tap the screen once** — this unlocks audio autoplay for as long as
    the app keeps running (see the Autoplay note above). Nothing else to
    do after that.
@@ -449,6 +468,10 @@ dotKiosk also has a **remote admin** page (visit the iPad's IP on port
 without touching the iPad directly — convenient, though it does mean
 that port is open on the home network (fine on a private home LAN, just
 worth knowing it's there).
+
+**After reinstalling dotKiosk**, go through all the steps above again.
+Deleting the app also clears the hub's own saved settings on the iPad,
+so check the Adhan switches too (⋮ → Settings, on Prayer Times).
 
 ### Fallback: plain Safari (status bar visible)
 
