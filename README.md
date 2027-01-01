@@ -61,7 +61,7 @@ the middle. The current hour lights up in the colour of the display
 underneath — green on Prayer Times, purple on Server Health, blue on Bin
 Day, and grey on the home screen. Below it, the prayer times show each
 prayer's Begins and Iqamah times, with the current prayer highlighted in
-green, just like the Prayer Times table.
+the same colour as the lit hour (white on the home screen).
 
 **Tap anywhere to wake it.** The tap only wakes the screen; it won't
 press anything underneath. It never comes on while the ⋮ menu or

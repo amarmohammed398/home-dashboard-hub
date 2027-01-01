@@ -626,9 +626,11 @@ since it adds no new vertical space to the row at all.
   Jumu'ah cell shows both khutbah times); then a **hadith of the day**
   with its source.
 - The prayer-times strip uses the same `buildRowsModel()` and
-  `activePrayerKeyFor()` as the table, so **the current prayer is
-  highlighted in green** exactly as the table's highlighted row is. It's
-  rebuilt when the screensaver appears and once a minute.
+  `activePrayerKeyFor()` as the table, so it highlights the same current
+  prayer as the table's highlighted row. **The highlight takes the open
+  display's accent**, matching the clock's lit hour: green on Prayer
+  Times, purple on Server Health, blue on Bin Day, **white** on the home
+  screen. It's rebuilt when the screensaver appears and once a minute.
 - The current hour's numeral glows in the accent of the display
   underneath: **green** (`#2fd39a`) on Prayer Times, **purple**
   (`#a78bfa`) on Server Health, **blue** (`#409cff`) on Bin Day. The
@@ -3130,3 +3132,12 @@ on kinship, parents and treating kindly "the loved ones of his father"
 cover that side of family life instead. One entry (Tirmidhi 2378, on
 choosing friends) is graded Hasan rather than Sahih; all others are
 Sahih.
+
+### 2027-01-01 — Screensaver prayer highlight follows the display's accent
+
+On request, the highlighted current prayer in the screensaver's
+prayer-times strip now uses the same accent as the clock's lit hour
+instead of always Prayer Times' green: green on Prayer Times, purple on
+Server Health, blue on Bin Day, and white on the home screen. CSS only
+(the `#screensaver.ss-*` classes already set for the clock). Verified in
+the local preview on all four.

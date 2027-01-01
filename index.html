@@ -1113,8 +1113,9 @@
   #screensaver.ss-home .ssDisc.lit { fill: #e5e7eb; }
   /* Today's prayer times, one cell per row of the Prayer Times table
      (same rows, same Jumu'ah swap on Fridays), with whichever prayer
-     is current highlighted in Prayer Times' green — the same prayer the
-     table's own highlighted row shows. */
+     is current highlighted — the same prayer the table's own
+     highlighted row shows. The highlight takes the same accent as the
+     clock's lit hour (see the ss-* rules below). */
   #ssPrayers {
     display: -webkit-box;
     display: -webkit-flex;
@@ -1138,11 +1139,17 @@
   }
   .ssPrayerTime { font-size: 2.7vmin; font-weight: 600; margin-top: 0.5vmin; white-space: nowrap; }
   .ssPrayerIqamah { font-size: 1.4vmin; margin-top: 0.4vmin; color: rgba(255, 255, 255, 0.6); white-space: nowrap; }
-  .ssPrayer.active {
-    background: rgba(47, 211, 154, 0.16);
-    box-shadow: inset 0 0 0 1px rgba(47, 211, 154, 0.6);
-  }
-  .ssPrayer.active .ssPrayerName { color: #2fd39a; }
+  /* Current-prayer highlight in the open display's accent: green on
+     Prayer Times, purple on Server Health, blue on Bin Day, white on
+     the home screen (which has no accent of its own). */
+  #screensaver.ss-prayer .ssPrayer.active { background: rgba(47, 211, 154, 0.16); box-shadow: inset 0 0 0 1px rgba(47, 211, 154, 0.6); }
+  #screensaver.ss-prayer .ssPrayer.active .ssPrayerName { color: #2fd39a; }
+  #screensaver.ss-server .ssPrayer.active { background: rgba(167, 139, 250, 0.16); box-shadow: inset 0 0 0 1px rgba(167, 139, 250, 0.6); }
+  #screensaver.ss-server .ssPrayer.active .ssPrayerName { color: #a78bfa; }
+  #screensaver.ss-bin .ssPrayer.active { background: rgba(64, 156, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(64, 156, 255, 0.6); }
+  #screensaver.ss-bin .ssPrayer.active .ssPrayerName { color: #409cff; }
+  #screensaver.ss-home .ssPrayer.active { background: rgba(255, 255, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7); }
+  #screensaver.ss-home .ssPrayer.active .ssPrayerName { color: #ffffff; }
   #ssHadith {
     margin-top: 4.5vmin;
     max-width: 62vmin;
