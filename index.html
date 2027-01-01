@@ -1021,6 +1021,154 @@
     min-height: 14px;
   }
 
+  /* ---------- screensaver ----------
+     A solid black layer that fades in over whichever display is open
+     after a few minutes without a touch (screensaver section of the
+     script below), showing a clock, today's prayer times and a hadith
+     of the day. Started out as a see-through grey tint over the display;
+     changed to solid black on request, with the prayer times added to
+     the screensaver itself since the display underneath is no longer
+     visible. z-index 90: above every display and popover (20-21), below
+     the adhan alert (100), so an adhan always wins. Fades in, but hides
+     instantly on a tap (no transition on the base state) so waking
+     never feels laggy. visibility+opacity rather than display:none so
+     the fade-in can actually transition. */
+  #screensaver {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: 90;
+    box-sizing: border-box;
+    background: #000000;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-box-orient: vertical;
+    -webkit-flex-direction: column;
+    flex-direction: column;
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-box-pack: center;
+    -webkit-justify-content: center;
+    justify-content: center;
+    color: #ffffff;
+    cursor: pointer;
+    visibility: hidden;
+    opacity: 0;
+    -webkit-transition: none;
+    transition: none;
+  }
+  #screensaver.open {
+    visibility: visible;
+    opacity: 1;
+    -webkit-transition: opacity 1.5s ease;
+    transition: opacity 1.5s ease;
+  }
+  #ssFace {
+    position: relative;
+    width: 34vmin;
+    height: 34vmin;
+  }
+  #ssFace svg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  #ssTime {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    -webkit-box-align: center;
+    -webkit-align-items: center;
+    align-items: center;
+    -webkit-box-pack: center;
+    -webkit-justify-content: center;
+    justify-content: center;
+    font-size: 7.4vmin;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  #screensaver .ssRing { fill: rgba(255, 255, 255, 0.04); stroke: rgba(255, 255, 255, 0.35); stroke-width: 2; }
+  #screensaver .ssNum { fill: rgba(255, 255, 255, 0.75); font-size: 21px; font-weight: 500; }
+  #screensaver .ssNum.lit { font-size: 25px; font-weight: 700; }
+  #screensaver .ssDisc { fill: transparent; }
+  #screensaver .ssMinuteDot { fill: #ffffff; }
+  /* The current hour glows in the accent of whichever display is
+     underneath — the brighter dark-theme variants of each display's own
+     accent (see the theme sections below), since they sit on grey. The
+     home screen has no accent of its own, so it gets a solid light-grey
+     disc with a dark numeral instead: a grey numeral alone would vanish
+     into the grey layer. */
+  #screensaver.ss-prayer .ssNum.lit { fill: #2fd39a; }
+  #screensaver.ss-prayer .ssDisc.lit { fill: rgba(47, 211, 154, 0.22); }
+  #screensaver.ss-server .ssNum.lit { fill: #a78bfa; }
+  #screensaver.ss-server .ssDisc.lit { fill: rgba(167, 139, 250, 0.22); }
+  #screensaver.ss-bin .ssNum.lit { fill: #409cff; }
+  #screensaver.ss-bin .ssDisc.lit { fill: rgba(64, 156, 255, 0.22); }
+  #screensaver.ss-home .ssNum.lit { fill: #1f2329; filter: none; }
+  #screensaver.ss-home .ssDisc.lit { fill: #e5e7eb; }
+  /* Today's prayer times, one cell per row of the Prayer Times table
+     (same rows, same Jumu'ah swap on Fridays), with whichever prayer
+     is current highlighted in Prayer Times' green — the same prayer the
+     table's own highlighted row shows. */
+  #ssPrayers {
+    display: -webkit-box;
+    display: -webkit-flex;
+    display: flex;
+    margin-top: 4.5vmin;
+  }
+  .ssPrayer {
+    min-width: 11vmin;
+    margin: 0 0.6vmin;
+    padding: 1.2vmin 1.6vmin;
+    border-radius: 1.6vmin;
+    background: rgba(255, 255, 255, 0.07);
+    text-align: center;
+  }
+  .ssPrayerName {
+    font-size: 1.5vmin;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .ssPrayerTime { font-size: 2.7vmin; font-weight: 600; margin-top: 0.5vmin; white-space: nowrap; }
+  .ssPrayerIqamah { font-size: 1.4vmin; margin-top: 0.4vmin; color: rgba(255, 255, 255, 0.6); white-space: nowrap; }
+  .ssPrayer.active {
+    background: rgba(47, 211, 154, 0.16);
+    box-shadow: inset 0 0 0 1px rgba(47, 211, 154, 0.6);
+  }
+  .ssPrayer.active .ssPrayerName { color: #2fd39a; }
+  #ssHadith {
+    margin-top: 4.5vmin;
+    max-width: 62vmin;
+    text-align: center;
+  }
+  #ssHadithLabel {
+    font-size: 1.3vmin;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #c9f0f3;
+  }
+  #ssHadithText { font-size: 2.2vmin; line-height: 1.4; margin-top: 1vmin; }
+  #ssHadithSource { font-size: 1.6vmin; margin-top: 1vmin; color: #eef0f2; }
+  #ssHint {
+    position: absolute;
+    bottom: 3vh;
+    left: 0; right: 0;
+    text-align: center;
+    font-size: 1.5vmin;
+    color: rgba(255, 255, 255, 0.5);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #screensaver.open { -webkit-transition: none; transition: none; }
+  }
+
   /* ---------- full-screen adhan alert ---------- */
   #adhanAlert {
     position: fixed;
@@ -1575,6 +1723,22 @@
   <div class="hint">Tap anywhere to stop</div>
 </div>
 
+<script src="hadith.js"></script>
+
+<div id="screensaver" aria-hidden="true">
+  <div id="ssFace">
+    <!-- the numerals clock face is built by buildScreensaverFace() -->
+    <div id="ssTime">--:--</div>
+  </div>
+  <div id="ssPrayers"></div>
+  <div id="ssHadith">
+    <div id="ssHadithLabel">Hadith of the day</div>
+    <div id="ssHadithText"></div>
+    <div id="ssHadithSource"></div>
+  </div>
+  <div id="ssHint">Tap anywhere to return</div>
+</div>
+
 <script>
 (function () {
   "use strict";
@@ -2051,6 +2215,10 @@
   }
 
   function showAdhanAlert(label) {
+    // The adhan always takes over from the screensaver (and the alert
+    // sits above it anyway) — hiding it here also restarts the idle
+    // timer, so it doesn't fade back in the moment the alert closes.
+    hideScreensaver();
     document.getElementById("adhanAlertName").textContent = label || "";
     document.getElementById("adhanAlert").className = "open";
   }
@@ -2064,6 +2232,7 @@
     audio.pause();
     audio.currentTime = 0;
     hideAdhanAlert();
+    noteInteraction();
     // The adhan can fire (and its full-screen alert can appear) while
     // any display is open — checkAdhanSchedule() runs every tick
     // regardless of currentScreen, and the alert is a z-index:100
@@ -3312,6 +3481,7 @@
     // the clock itself. Cheap: no DOM rebuild beyond a few textContent
     // writes unless the day has actually rolled over.
     renderBinDay(now);
+    checkScreensaver(now);
     // No automatic page reload: on iOS, reloading would re-lock audio
     // autoplay until someone next taps the screen, which would silently
     // stop the adhan from sounding. The day already rolls over reactively
@@ -3319,6 +3489,198 @@
     // refetched every REFRESH_MS), so a reload was never load-bearing for
     // that — it only mattered for picking up newly pushed code, which now
     // just takes effect next time someone manually reopens the app.
+  }
+
+  /* ---------------- screensaver ----------------
+     After SCREENSAVER_IDLE_MS without a touch, a solid black layer
+     (#screensaver) fades in over whichever display is open, showing a
+     numerals clock with the digital time in the middle, today's prayer
+     times and a hadith of the day. The display underneath keeps running
+     behind it. A tap anywhere hides it again and leaves you on the same
+     display.
+
+     The wake tap is handled on "click", not "touchstart": hiding on
+     touchstart would let the click iOS synthesizes right after it land
+     on whatever button was underneath, so a wake tap could also press
+     something by accident. On click, the layer is still in place when
+     the tap resolves, so the tap only ever wakes. It's deliberately not
+     stopPropagation'd either, so the same tap still reaches the
+     document-level audio-unlock listeners (see initAdhanUI()). */
+
+  var SCREENSAVER_IDLE_MS = 5 * 60 * 1000;
+  // Testing aid: ?screensaverIdle=10 starts it after 10 seconds instead
+  // of waiting five minutes. Ignored when absent, so the live display
+  // always uses the real delay.
+  var ssIdleOverride = /[?&]screensaverIdle=(\d+)/.exec(window.location.search);
+  if (ssIdleOverride) {
+    SCREENSAVER_IDLE_MS = parseInt(ssIdleOverride[1], 10) * 1000;
+  }
+
+  // Which accent the lit hour uses, by display (CSS: #screensaver.ss-*).
+  var SCREENSAVER_ACCENTS = {
+    "prayer-times": "ss-prayer",
+    "server-health": "ss-server",
+    "bin-day": "ss-bin",
+    "home": "ss-home"
+  };
+
+  // Hadith of the day, picked by date so it stays the same all day and
+  // moves on at midnight. The list lives in hadith.js (HADITH_LIST, with
+  // its sources and how it was chosen); this one-entry fallback only
+  // shows if that file ever fails to load.
+  var HADITHS = (typeof HADITH_LIST !== "undefined" && HADITH_LIST.length) ? HADITH_LIST : [
+    { text: "The reward of deeds depends upon the intentions and every person will get the reward according to what he has intended.", source: "Sahih al-Bukhari 1" }
+  ];
+
+  var lastInteractionAt = Date.now();
+  var screensaverOn = false;
+  var ssLitHour = null;
+  var ssShownMinute = null;
+  var ssShownHadith = null;
+
+  function noteInteraction() {
+    lastInteractionAt = Date.now();
+  }
+
+  // Builds the clock face once at boot: a faint ring, the numerals 1-12
+  // (each with a disc behind it for the lit state), and the minute dot
+  // on the rim. A glow filter is defined here too, applied only to the
+  // lit numeral (setLitHour()). Every colour lives in the CSS above, so
+  // switching display only swaps a class on #screensaver.
+  function buildScreensaverFace() {
+    var parts = [
+      '<svg viewBox="0 0 300 300" aria-hidden="true">',
+      '<defs><filter id="ssGlow" x="-60%" y="-60%" width="220%" height="220%">',
+      '<feGaussianBlur stdDeviation="3.5" result="blur"></feGaussianBlur>',
+      '<feMerge><feMergeNode in="blur"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge>',
+      '</filter></defs>',
+      '<circle class="ssRing" cx="150" cy="150" r="141"></circle>'
+    ];
+    var h, angle, x, y;
+    for (h = 1; h <= 12; h++) {
+      angle = h * 30 * Math.PI / 180;
+      x = (150 + 118 * Math.sin(angle)).toFixed(1);
+      y = (150 - 118 * Math.cos(angle)).toFixed(1);
+      parts.push('<circle id="ssDisc' + h + '" class="ssDisc" cx="' + x + '" cy="' + y + '" r="19"></circle>');
+      parts.push('<text id="ssNum' + h + '" class="ssNum" x="' + x + '" y="' + y +
+        '" text-anchor="middle" dominant-baseline="central">' + h + '</text>');
+    }
+    parts.push('<circle id="ssMinuteDot" class="ssMinuteDot" cx="150" cy="9" r="8"></circle>');
+    parts.push('</svg>');
+    document.getElementById("ssFace").insertAdjacentHTML("afterbegin", parts.join(""));
+  }
+
+  // setAttribute("class", ...) rather than className: on SVG elements
+  // className is an SVGAnimatedString, not a plain string.
+  function setLitHour(hour, lit) {
+    var num = document.getElementById("ssNum" + hour);
+    document.getElementById("ssDisc" + hour).setAttribute("class", lit ? "ssDisc lit" : "ssDisc");
+    num.setAttribute("class", lit ? "ssNum lit" : "ssNum");
+    if (lit) {
+      num.setAttribute("filter", "url(#ssGlow)");
+    } else {
+      num.removeAttribute("filter");
+    }
+  }
+
+  function hadithIndexFor(now) {
+    var dayNumber = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+    return dayNumber % HADITHS.length;
+  }
+
+  // Rebuilds the prayer-times strip from the same rows model and
+  // "current prayer" logic as the Prayer Times table itself, so the two
+  // can never disagree. Called when the screensaver appears and then
+  // once a minute, which is often enough for the highlight to move on
+  // at each prayer's Begins time.
+  function renderScreensaverPrayers(now) {
+    var container = document.getElementById("ssPrayers");
+    var rows = buildRowsModel(now);
+    var activeKey = activePrayerKeyFor(rows, now.getHours() * 60 + now.getMinutes());
+    var i, r, cell;
+    container.innerHTML = "";
+    container.style.display = rows.length ? "" : "none";
+    for (i = 0; i < rows.length; i++) {
+      r = rows[i];
+      cell = el("div", "ssPrayer" + (r.key === activeKey ? " active" : ""));
+      cell.appendChild(el("div", "ssPrayerName")).textContent = r.name;
+      cell.appendChild(el("div", "ssPrayerTime")).textContent = formatHms(r.begins);
+      if (r.iqamah) {
+        cell.appendChild(el("div", "ssPrayerIqamah")).textContent =
+          (r.key === "jumuah" ? "2nd Khutbah " : "Iqamah ") + formatHms(r.iqamah);
+      }
+      container.appendChild(cell);
+    }
+  }
+
+  // Cheap enough to run every second while the screensaver is showing:
+  // the digital time is one textContent write, and the lit hour, minute
+  // dot and hadith only touch the DOM when they actually change.
+  function updateScreensaver(now) {
+    var h = now.getHours();
+    var m = now.getMinutes();
+    var hour12 = h % 12 === 0 ? 12 : h % 12;
+    var hadith = hadithIndexFor(now);
+
+    document.getElementById("ssTime").textContent = pad(h) + ":" + pad(m);
+    if (hour12 !== ssLitHour) {
+      if (ssLitHour !== null) { setLitHour(ssLitHour, false); }
+      setLitHour(hour12, true);
+      ssLitHour = hour12;
+    }
+    if (m !== ssShownMinute) {
+      document.getElementById("ssMinuteDot").setAttribute("transform", "rotate(" + (m * 6) + " 150 150)");
+      renderScreensaverPrayers(now);
+      ssShownMinute = m;
+    }
+    if (hadith !== ssShownHadith) {
+      document.getElementById("ssHadithText").textContent = "“" + HADITHS[hadith].text + "”";
+      document.getElementById("ssHadithSource").textContent = HADITHS[hadith].source;
+      ssShownHadith = hadith;
+    }
+  }
+
+  // Never starts over the adhan alert, or while the ⋮ menu or Settings
+  // panel is open, so nobody loses what they were in the middle of.
+  function screensaverCanStart() {
+    return document.getElementById("adhanAlert").className.indexOf("open") === -1 &&
+      document.getElementById("moreMenu").className.indexOf("open") === -1 &&
+      document.getElementById("settingsPanel").className.indexOf("open") === -1;
+  }
+
+  function showScreensaver() {
+    screensaverOn = true;
+    ssShownMinute = null; // forces a fresh prayer-times strip on every show
+    updateScreensaver(new Date());
+    document.getElementById("screensaver").className =
+      "open " + (SCREENSAVER_ACCENTS[currentScreen] || "ss-home");
+  }
+
+  function hideScreensaver() {
+    screensaverOn = false;
+    document.getElementById("screensaver").className = "";
+    noteInteraction();
+  }
+
+  // Called from tick() every second.
+  function checkScreensaver(now) {
+    if (screensaverOn) {
+      updateScreensaver(now);
+    } else if (Date.now() - lastInteractionAt >= SCREENSAVER_IDLE_MS && screensaverCanStart()) {
+      showScreensaver();
+    }
+  }
+
+  function initScreensaver() {
+    buildScreensaverFace();
+    // Capture phase, so every touch counts as activity even where a
+    // handler further down calls stopPropagation() (most buttons do).
+    document.addEventListener("touchstart", noteInteraction, true);
+    document.addEventListener("mousedown", noteInteraction, true);
+    document.addEventListener("keydown", noteInteraction, true);
+    document.getElementById("screensaver").onclick = function () {
+      hideScreensaver();
+    };
   }
 
   // Boot
@@ -3334,6 +3696,7 @@
   initNavigationUI();
   initSettingsUI();
   initAdhanUI();
+  initScreensaver();
 
   render();
   fetchData();

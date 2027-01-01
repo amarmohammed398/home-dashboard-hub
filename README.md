@@ -49,6 +49,31 @@ page navigation would silently break the Prayer Times adhan — see
   whichever display you last had open — not the home screen — so the
   always-on kiosk behaviour is unaffected by adding a home screen at all.
 
+## Screensaver
+
+After **5 minutes without a touch**, the screen fades to black and shows
+a clock, **today's prayer times** and a **hadith of the day**. It
+appears over whatever display is open (the home screen too), and that
+display keeps running behind it.
+
+The clock has the numbers 1–12 around the edge and the digital time in
+the middle. The current hour lights up in the colour of the display
+underneath — green on Prayer Times, purple on Server Health, blue on Bin
+Day, and grey on the home screen. Below it, the prayer times show each
+prayer's Begins and Iqamah times, with the current prayer highlighted in
+green, just like the Prayer Times table.
+
+**Tap anywhere to wake it.** The tap only wakes the screen; it won't
+press anything underneath. It never comes on while the ⋮ menu or
+Settings is open, and the adhan always takes over from it.
+
+The hadith changes at midnight. The list (90 hadith on self-development,
+character and relationships, with sources) is in `hadith.js` — edit
+that file to add or change one.
+
+To try it without waiting five minutes, add `?screensaverIdle=10` to the
+page address (10 = seconds).
+
 ## Prayer Times display
 
 The first display built (Server Health is the second — see its own

@@ -615,6 +615,47 @@ since it adds no new vertical space to the row at all.
   earlier attempt, so nothing in that status line can ever describe a
   state that's no longer true.
 
+### Screensaver
+- After **5 minutes with no touch** (`SCREENSAVER_IDLE_MS`), a **solid
+  black** layer (`#screensaver`) fades in over **whichever display is
+  open**, home screen included. The display keeps running behind it.
+- Shows a **numerals clock** (1–12 around a faint ring, a white dot on
+  the rim for the minute) with the **digital time (24-hour) in the
+  middle**; underneath it, **today's prayer times** (one cell per row of
+  the Prayer Times table: Begins time large, Iqamah small; on Fridays the
+  Jumu'ah cell shows both khutbah times); then a **hadith of the day**
+  with its source.
+- The prayer-times strip uses the same `buildRowsModel()` and
+  `activePrayerKeyFor()` as the table, so **the current prayer is
+  highlighted in green** exactly as the table's highlighted row is. It's
+  rebuilt when the screensaver appears and once a minute.
+- The current hour's numeral glows in the accent of the display
+  underneath: **green** (`#2fd39a`) on Prayer Times, **purple**
+  (`#a78bfa`) on Server Health, **blue** (`#409cff`) on Bin Day. The
+  **home screen** has no accent, so its hour sits on a solid light-grey
+  disc with a dark numeral.
+- **A tap anywhere wakes it and does nothing else** — the wake is
+  handled on `click`, so the tap can never also press a button
+  underneath — and leaves you on the same display. The tap still
+  reaches the document-level audio-unlock listeners.
+- **Never starts** while the adhan alert, the ⋮ menu or the Settings
+  panel is open. **The adhan always takes over**: `showAdhanAlert()`
+  hides the screensaver, and the alert (z-index 100) sits above it (90)
+  regardless. Dismissing the adhan restarts the idle timer.
+- **Hadith of the day** changes at midnight, picked by date from
+  `HADITH_LIST` in **`hadith.js`** (same hadith all day). **90 hadith on
+  two themes** — self-development and character (anger, patience,
+  humility, honesty, contentment, inner strength) and relationships
+  (husband and wife, parents, kinship, neighbours, friends) — cycling
+  back to the start after the last (so each comes round about every
+  three months). See `hadith.js`'s header for sources and how they were
+  chosen. If `hadith.js` fails to load, a one-hadith fallback in
+  `index.html` shows instead.
+- Testing aid: `?screensaverIdle=<seconds>` in the URL shortens the
+  idle delay (e.g. `?screensaverIdle=10`). Absent on the live display,
+  so it always uses the real 5 minutes.
+- Respects `prefers-reduced-motion` (no fade-in).
+
 ### Deployment (current, live)
 - **Primary path — automated**: push to `main` on GitHub → a
   self-hosted GitHub Actions runner installed on the Linux home server
@@ -2965,3 +3006,127 @@ happen if the override had genuinely been cleared at the intervening
 transition rather than merely coinciding with what automatic already
 wanted. No console errors beyond pre-existing unrelated 404 noise from
 the local test server.
+
+### 2027-01-01 — Screensaver mode
+
+New: after 5 minutes without a touch, a see-through grey layer fades in
+over whichever display is open, showing a numerals clock with the
+digital time in the middle and a hadith of the day. A tap wakes it.
+See **Screensaver** in the baseline above for the full behaviour.
+
+Designed first as wireframes and iterated on with the user before any
+code: an early photo-frame idea (ARCHITECTURE.md's old "Ambient/
+screensaver mode" note) was dropped in favour of an overlay, because the
+display underneath — above all the prayer times — had to stay readable
+while the screensaver is on. Several analogue clock styles were tried
+and rejected before settling on the numerals design, with the current
+hour lit in each display's own accent (grey on a light disc for the home
+screen).
+
+Decisions worth knowing before changing it:
+- **An overlay, not a screen.** `#screensaver` is a fixed layer at
+  z-index 90 — above every display and popover (20–21), below the adhan
+  alert (100) — rather than another entry in `TABLET_SCREENS`, so it
+  works over every display (current and future) with no per-display
+  code beyond one accent class in `SCREENSAVER_ACCENTS`.
+- **Wake on `click`, not `touchstart`.** Hiding on `touchstart` would
+  let the click iOS synthesizes straight afterwards land on whatever
+  was underneath, so a wake tap could also press a button. Verified in
+  the preview by tapping exactly where the ⋮ icon sits: the screensaver
+  closed and the menu stayed shut.
+- **Activity is tracked in the capture phase** (`touchstart`,
+  `mousedown`, `keydown`), so taps on buttons that call
+  `stopPropagation()` still reset the idle timer.
+- **The face gets its own darker fill.** The first preview showed the
+  numerals clashing with the prayer table's text where the clock sits
+  over it; a darker face (only inside the ring) fixed that without
+  darkening the rest of the layer.
+- **Starter hadith list.** 12 well-known hadith with references, in
+  `HADITHS`. The plan is a fuller list (up to 365) taken from a reliable
+  source and checked by the user before going live.
+
+Verified in a local preview at iPad landscape size (1180×820) using
+`?screensaverIdle=3`: fade-in after the delay; lit hour correct (11 at
+23:59, 12 after midnight); hadith moved on by itself at midnight; green
+on Prayer Times, purple on Server Health, blue on Bin Day, grey disc on
+Home; a wake tap over the ⋮ icon only woke; the screensaver stayed off
+while the ⋮ menu was open; correct in both light and dark themes. Not
+yet verified on the real iPad. Known overlap: the clock sits over the
+middle of the prayer table, so the Begins times for the middle rows are
+behind the clock face while the screensaver is showing.
+
+### 2027-01-01 — Screensaver: solid black, prayer times, full hadith list
+
+Two changes to the screensaver added earlier today, both on request:
+
+**Solid black instead of a see-through grey layer, with the prayer
+times on the screensaver itself.** The grey overlay was meant to keep
+the display underneath readable, but the user preferred a fully black
+screen. Since that hides the display, today's prayer times now appear on
+the screensaver as a row of cells under the clock, with the current
+prayer highlighted in green. This replaces the earlier overlay design
+(and resolves its known issue of the clock covering the middle of the
+prayer table). The strip reuses the table's own `buildRowsModel()` and
+`activePrayerKeyFor()` rather than repeating that logic, so the two can
+never disagree about which prayer is current. The clock face's darker
+fill (added to keep numerals readable over the table's text) is gone,
+as there's nothing behind it any more.
+
+**Full hadith list, moved to `hadith.js`.** Replaces the 12-hadith
+starter list, which had been written from memory in paraphrased
+wording. The new list was selected from the public-domain
+fawazahmed0/hadith-api dataset's English translations: every candidate
+where the whole text is a short saying of the Prophet (peace be upon
+him) was extracted from Sahih al-Bukhari, Sahih Muslim, and the
+entries of Tirmidhi, Abu Dawud, Ibn Majah and Nasa'i graded Sahih by
+Al-Albani; each was then read and chosen by hand, keeping ones that
+stand on their own and suit a family display, and dropping legal
+details, near-duplicates across collections and lines that need their
+surrounding narration. **179 made it through, not the 365 originally
+planned**: past that, the remaining candidates were mostly duplicates
+or didn't stand alone, and padding the list would have meant lower-
+quality entries. The list cycles, so each comes round about every six
+months. Bukhari numbering in the dataset was checked against known
+references (e.g. Bukhari 1, 13, 6114) before use. Sahih Muslim is cited
+by book and hadith number because the dataset doesn't carry Muslim's
+usual numbering. Kept as a separate file so it's easy to read and edit
+without touching the app code; it's plain data (`var HADITH_LIST =
+[...]`), still ES5, loaded by a `<script src>` before the main script.
+
+Verified in the local preview at iPad landscape size: black screensaver
+with the clock, prayer-times strip and hadith; Isha correctly
+highlighted overnight; Friday's Jumu'ah cell showing both khutbah times;
+hadith served from `hadith.js`. The list itself still needs checking by
+the user before going live.
+
+### 2027-01-01 — Hadith list narrowed to self-development and relationships
+
+On request, `hadith.js` now holds only hadith on **self-development and
+building character** and on **relationships**, including husband and
+wife, parents and wider family. 90 hadith, replacing the 179-hadith
+general list from earlier today.
+
+Two things found along the way:
+- **The first list had silently excluded every hadith about marriage.**
+  Its keyword filter dropped anything mentioning wives, husbands or
+  women, to keep out unrelated legal material, which also removed
+  exactly the relationship hadith now wanted. This pass allowed those
+  words back and filtered by theme instead, then reviewed every
+  candidate by hand, leaving out ones that are legal rulings (travel,
+  mourning, inheritance) or that read badly without their explanation.
+- **Some of the best-known hadith on these themes never matched the
+  automatic extraction**, because they're narrated inside a question or
+  a story (e.g. "the best of you are the best to their wives",
+  Tirmidhi 1162 / 3895; "do not become angry", Bukhari 6116; the strong
+  believer, Muslim; "your mother, then your mother…", Muslim). These
+  were found by searching the collections for them directly and added
+  with the dataset's own wording, quoting only the Prophet's words or
+  the short exchange.
+
+On in-laws specifically: the only authentic hadith that mention them
+directly are about a wife not being alone with her husband's male
+relatives, not about good relations, so none are included; the hadith
+on kinship, parents and treating kindly "the loved ones of his father"
+cover that side of family life instead. One entry (Tirmidhi 2378, on
+choosing friends) is graded Hasan rather than Sahih; all others are
+Sahih.

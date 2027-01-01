@@ -54,6 +54,22 @@ returns straight to whichever display was last open, not the home
 screen, so the always-on kiosk behaviour this app was already tuned for
 isn't disturbed by having a picker at all.
 
+### Screensaver overlay
+
+The screensaver is deliberately *not* another display in
+`TABLET_SCREENS`: it's one fixed layer (`#screensaver`, solid black,
+z-index 90) that sits over whichever display is open, between the
+popovers (20–21) and the adhan alert (100). That keeps it independent
+of the displays, so every current and future display gets it for free,
+with only an accent colour to add (`SCREENSAVER_ACCENTS`). It's driven
+from the same one-second `tick()` as everything else: an idle timer
+(reset by any touch, tracked in the capture phase) starts it, and a tap
+hides it. The tap is handled on `click` rather than `touchstart` so a
+wake tap can never fall through and press a button underneath. Its
+prayer-times strip reuses the Prayer Times table's own rows model and
+"current prayer" logic rather than repeating it. The hadith list is
+plain data in its own file, `hadith.js`.
+
 ## System overview
 
 ```mermaid
@@ -571,10 +587,11 @@ sections above):
   capability once their systems are updated. No consumer API exists
   today — shelved, not actively blocked on anything this project
   controls.
-- **Ambient/screensaver mode** — a photo-frame idle state (family
-  photos + a small clock) any display could fall back to after
-  inactivity, distinct from the "pick a display" home screen — suits
-  the picture-frame form factor directly.
+- **Ambient/screensaver mode** — **built on 1 Jan 2027** (not the photo
+  frame first imagined here): a black screen over whichever display is
+  open, with a numerals clock, today's prayer times and a hadith of the
+  day (see CHANGELOG.md's baseline "Screensaver" section). Still open: a
+  dimmer night version.
 
 ## Other engineering ideas (learning-oriented, not commitments)
 
